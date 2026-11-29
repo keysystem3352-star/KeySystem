@@ -100,17 +100,6 @@ async function AddData(key, time, country_code) {
 
 
 
-// Hash with Password Function 
-const hash_chars = "abcdef1234567890"; // 16 chars = 4 bits each
-async function hash26(str) {
-  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)));
-  let out = "";
-  for (const b of d.slice(0, 13)) out += hash_chars[b >> 4] + hash_chars[b & 15];
-  return out; // 13 bytes × 2 chars = always 26
-}
-
-
-
 
 
 
@@ -372,11 +361,6 @@ export default {
       return new Response("true", { status: 200, headers: {...corsHeaders, "Content-Type": "text/plain" }});
     }
 
-    // Testing
-    if (path[0] === "testing") {
-      const hashed = await hash26("Hello World");
-      return new Response(hashed, { status: 200, headers: {...corsHeaders, "Content-Type": "text/plain" }});
-    }
 
     
     
