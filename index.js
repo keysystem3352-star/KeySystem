@@ -374,7 +374,7 @@ export default {
 
     // Testing
     if (path[0] === "testing") {
-      const hashed = await hash("Hello World");
+      const hashed = await hash26("Hello World");
       return new Response(hashed, { status: 200, headers: {...corsHeaders, "Content-Type": "text/plain" }});
     }
 
