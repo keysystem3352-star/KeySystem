@@ -101,12 +101,12 @@ async function AddData(key, time, country_code) {
 
 
 // Hash with Password Function 
-const hash_chars = "abcdef1234567890";
+const hash_chars = "abcdef1234567890"; // 16 chars = 4 bits each
 async function hash26(str) {
   const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)));
-  let bits = "";
-  for (const b of d.slice(0, 16)) bits += b.toString(2).padStart(8, "0");
-  return bits.match(/.{1,5}/g).map((c) => hash_chars[parseInt(c.padEnd(5, "0"), 2)]).join("");
+  let out = "";
+  for (const b of d.slice(0, 13)) out += hash_chars[b >> 4] + hash_chars[b & 15];
+  return out; // 13 bytes × 2 chars = always 26
 }
 
 
