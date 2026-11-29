@@ -101,11 +101,12 @@ async function AddData(key, time, country_code) {
 
 
 // Hash with Password Function 
-const hex = (u8) => [...u8].map((b) => b.toString(16).padStart(2, "0")).join("");
-async function hashPassword(password, salt = crypto.getRandomValues(new Uint8Array(16))) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 100000 }, key, 256);
-  return { salt: hex(salt), hash: hex(new Uint8Array(bits)) }; // hash = 64 hex chars
+const hash_chars = "abcdefghijklmnopqrstuvwxyz234567";
+async function hash26(str) {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)));
+  let bits = "";
+  for (const b of d.slice(0, 16)) bits += b.toString(2).padStart(8, "0");
+  return bits.match(/.{1,5}/g).map((c) => hash_chars[parseInt(c.padEnd(5, "0"), 2)]).join("");
 }
 
 
@@ -373,10 +374,8 @@ export default {
 
     // Testing
     if (path[0] === "testing") {
-      const text = new URL(request.url).searchParams.get("text") ?? "hello";
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      const hash = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-      return new Response(hash, { status: 200, headers: {...corsHeaders, "Content-Type": "text/plain" }});
+      const hashed = await hash("Hello World");
+      return new Response(hashed, { status: 200, headers: {...corsHeaders, "Content-Type": "text/plain" }});
     }
 
     
