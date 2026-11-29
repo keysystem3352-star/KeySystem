@@ -101,7 +101,7 @@ async function AddData(key, time, country_code) {
 
 
 // Hash with Password Function 
-const hash_chars = "abcdefghijklmnopqrstuvwxyz234567";
+const hash_chars = "abcdef1234567890";
 async function hash26(str) {
   const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)));
   let bits = "";
